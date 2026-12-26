@@ -1,0 +1,9 @@
+langchain>=1.0
+langchain-openai
+openai
+pandas
+plotly
+requests
+spacy  # then: python -m spacy download en_core_web_sm
+streamlit
+yfinance
