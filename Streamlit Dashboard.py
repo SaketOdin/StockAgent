@@ -10,9 +10,13 @@ DB_PATH = "agentic_analysis.db"
 def load_last_run():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute("SELECT run_trace FROM agent_runs ORDER BY id DESC LIMIT 1")
-    row = c.fetchone()
-    conn.close()
+    try:
+        c.execute("SELECT run_trace FROM agent_runs ORDER BY id DESC LIMIT 1")
+        row = c.fetchone()
+    except sqlite3.OperationalError:  # no run yet: the table does not exist
+        row = None
+    finally:
+        conn.close()
     if row:
         return json.loads(row[0])
     return None
@@ -49,6 +53,8 @@ for step in trace['steps']:
         if df.empty:
             st.write(f"No data for {ticker}")
             continue
+        if isinstance(df.columns, pd.MultiIndex):  # newer yfinance adds the ticker as a second level
+            df.columns = df.columns.get_level_values(0)
         fig = go.Figure(data=[go.Candlestick(
             x=df.index,
             open=df['Open'],
